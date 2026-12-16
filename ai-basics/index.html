@@ -17,7 +17,7 @@ CyberGame({
   idle:"The model is writing its next answer…",
   newJob:"NEW ANSWER: ",blocked:"CAUGHT! NEXT ANSWER…",
   intro:{title:"Meet the cast",lines:[
-    "The purple robot is an AI model. It’s a pattern-matcher, not a brain: it learned from a huge number of examples and predicts what should come next.",
+    "The robot with the screen for a face is an AI model. It’s a pattern-matcher, not a brain: it learned from a huge number of examples and predicts what should come next.",
     "That makes it useful, and it also causes four kinds of slip-up. You’re the one with the shield. Pick the right habit for each slip before it reaches your work. You have three lives."]},
   adapt:{title:"More answers, faster",
     line:"The model never gets tired, so the answers keep coming. The more you rely on it, the more these four habits matter."},
@@ -29,6 +29,13 @@ CyberGame({
     "Its answers reflect its examples, including anything unfair in them.",
     "It only knows what you tell it. Clear instructions get better answers.",
     "Treat what you type as shared. Keep secrets out."],
+  theme:{sky:"#E4D4FF",band1:"#EFE3FF",band2:"#FAF3FF",sun:"#FF9EC7",hill:"#B7DDF5",ground:"#8FCFF4",line:"#B5E2FA",edge:"#2A6FA8",
+    bossP:"#2BB3C0",bossD:"#0B3C49",bossK:"#7CF5FF",bossY:"#FF8A00",baseM:"#5F6B8A",baseN:"#F5F7FF"},
+  art:{
+    boss:["..YY....YY..","...P....P...","PPPPPPPPPPPP","PDDDDDDDDDDP","PDKKDDDDKKDP","PDRRDDDDRRDP","PDDDDDDDDDDP","PDDKKKKKKDDP","PDDDDDDDDDDP","PPPPPPPPPPPP","....PPPP....","..PPPPPPPP.."],
+    bot:["..BBBBBB..",".BBBBBBBB.","BBWBBBBWBB","BBEBBBBEBB","BBBBBBBBBB","BBBDDDDBBB",".BBBBBBBB.","..BBBBBB.."],
+    legs:[["..BB..BB..","..B....B.."],["..BB..BB..","...B....B."]],
+    base:["MMMMMMM...","MNNNNNMM..","MNNNNNMNM.","MNNNNNMMMM","MNGGGGNNNM","MNNNNNNNNM","MNAAAAAANM","MNNNNNNNNM","MNGGGGGNNM","MNNNNNNNNM","MNAAAANNNM","MNNNNNNNNM","MNNNNNNNNM","MMMMMMMMMM"]},
   types:[
     {name:"GUESSER",emoji:"🎲",stop:"Check the facts",toolEmoji:"🔎",
       job:"An AI writes the words most likely to come next. It doesn’t look facts up, so it can sound sure and still be wrong.",

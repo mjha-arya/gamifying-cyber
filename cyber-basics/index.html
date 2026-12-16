@@ -17,7 +17,7 @@ CyberGame({
   idle:"The attacker is picking its next trick…",
   newJob:"NEW TRICK: ",blocked:"BLOCKED! TRYING AGAIN…",
   intro:{title:"Meet the cast",lines:[
-    "The purple robot is an attacker. Most attacks aren’t clever. They’re the same four tricks, tried on millions of people.",
+    "The hooded figure is an attacker. Most attacks aren’t clever. They’re the same four tricks, tried on millions of people.",
     "You’re the one with the shield. Each trick has one habit that beats it, so pick the right button before the attack reaches your stuff. You have three lives."]},
   adapt:{title:"The attacker tried again",
     line:"Attackers repeat what works and don’t give up after one try. That’s why these have to be habits, not one-offs."},
@@ -29,6 +29,13 @@ CyberGame({
     "Use a long, different password for each account, and turn on a second sign-in step.",
     "Install updates when they arrive. They close flaws attackers already know.",
     "Keep a separate backup, so losing your files isn’t a disaster."],
+  theme:{dark:true,sky:"#2B2F5C",band1:"#3B4480",band2:"#4F5AA0",sun:"#F4F1D0",cloud:"#8C93C9",hill:"#3F8F6B",ground:"#57B98A",line:"#79CFA5",edge:"#1B5E42",
+    hud:"#FFFFFF",hudShadow:"#12142B",bossP:"#3A3F5C",bossD:"#12142B",bossK:"#3DFF9A",bossY:"#9AA4C7"},
+  art:{
+    boss:["....PPPP....","...PPPPPP...","..PPPPPPPP..","..PPDDDDPP..","..PDRDDRDP..","..PDDDDDDP..","..PPDKKDPP..",".PPPPPPPPPP.","PPPPPPPPPPPP","PPPYYYYYYPPP","PPPYYYYYYPPP","PPPPPPPPPPPP"],
+    bot:["B..BBBB..B",".BBBBBBBB.",".BBWBBWBB.","BBBEBBEBBB",".BBBBBBBB.",".BBDDDDBB.","B.BBBBBB.B","...BBBB..."],
+    legs:[["..B....B..",".BB....BB."],["..B....B..","..BB....BB"]],
+    base:["..........","..........","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MNNGGGNNNM","MNNNNNNNNM","MNNNNNNNNM","MMMMMMMMMM","...MMMM...","MMMMMMMMMM","MAMAMAMAMM","MMMMMMMMMM"]},
   types:[
     {name:"PHISHER",emoji:"🎣",stop:"Stop and check",toolEmoji:"🧐",
       job:"Sends a fake message that looks real, to get you to click a link or type in your password.",

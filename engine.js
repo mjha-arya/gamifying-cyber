@@ -26,10 +26,10 @@ var toolBtns=TYPES.map(function(t,i){
   b.appendChild(document.createTextNode(t.stop));
   b.addEventListener("click",function(){use(i)});tools.appendChild(b);return b});
 root.appendChild(el("h2","Who’s who, and how to stop them","lg-h"));
-var legend=el("div",null,"legend");root.appendChild(legend);
+var legend=el("div",null,"legend"),legCv=[];root.appendChild(legend);
 TYPES.forEach(function(t,i){
   var c=el("div",null,"lg");c.style.borderColor=t.col;
-  var head=el("div",null,"lg-head");head.appendChild(el("span",t.emoji,"lg-em"));head.appendChild(el("span",nice(t.name),"lg-name"));c.appendChild(head);
+  var head=el("div",null,"lg-head");var pic=el("canvas",null,"lg-cv");pic.width=140;pic.height=84;pic.setAttribute("aria-hidden","true");legCv.push(pic);head.appendChild(pic);head.appendChild(el("span",t.emoji,"lg-em"));head.appendChild(el("span",nice(t.name),"lg-name"));c.appendChild(head);
   c.appendChild(el("p","What it does: "+t.job));
   var s=el("p");s.appendChild(el("b","Stop it with: "+t.toolEmoji+" "+t.stop+" (key "+(i+1)+")"));c.appendChild(s);
   c.appendChild(el("p",t.why,"sub"));legend.appendChild(c)});
@@ -40,12 +40,25 @@ var BOSS=[".....YY.....",".....PP.....","..PPPPPPPP..",".PPKKPPKKPP.",".PPRRPPRR
 var HERO=["...HHHH...","..HHHHHH..","..HSSSSH..","..SESSES..","..SSSSSS..",".CTTTTTT..","CCCTTTTTT.","CCCTTTTTS.","CCCTTTT...",".C.LLLL...","...L..L...","..LL..LL.."];
 var BASE=["MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MM......MM"];
 var HEART=[".RR.RR.","RRRRRRR","RRRRRRR",".RRRRR.","..RRR..","...R..."];
+// A game may bring its own sprites (G.art) and colours (G.theme); these are the defaults.
+var ART=Object.assign({boss:BOSS,bot:BOT,legs:LEGS,base:BASE},G.art);
+var TH=Object.assign({sky:"#8EDBFF",band1:"#B9EAFF",band2:"#E1F6FF",sun:"#FFD93D",cloud:"#FFFFFF",hill:"#9BE8B0",ground:"#6FDB8F",line:"#8FE9A8",edge:"#1E7A46",
+  hud:"#1E1147",hudShadow:"#FFFFFF",bossP:"#8B5CF6",bossD:"#3B1D8F",bossK:"#FF8AD8",bossY:"#FF8A00",baseM:"#5F6B8A",baseN:"#1C2340"},G.theme);
 
 function spr(rows,pal,px,py,s){
   px=Math.round(px);py=Math.round(py);
   for(var r=0;r<rows.length;r++){var row=rows[r];
     for(var c=0;c<row.length;c++){var ch=row[c];if(ch==="."||!pal[ch])continue;
       g.fillStyle=pal[ch];g.fillRect(px+c*s,py+r*s,s,s);}}
+}
+// one enemy: body, legs, and the shape that marks its slot, so level 2 (no colours) is still readable
+function enemy(type,x,top,pal,step,acc){
+  var body=ART.bot.concat(ART.legs[step]),cx=x+30;
+  spr(body,pal,x,top,6);
+  if(type===0){g.fillStyle="#1E1147";g.fillRect(cx-3,top-12,6,12);g.fillStyle=acc;g.fillRect(cx-9,top-21,18,9)}
+  if(type===1){g.fillStyle="#1E1147";g.fillRect(x+3,top-3,54,6);g.fillRect(x+15,top-15,30,12)}
+  if(type===2){g.fillStyle="#FFB800";g.fillRect(x+60,top+21,15,15);g.fillRect(x+75,top+26,18,6);g.fillRect(x+84,top+32,6,6);g.fillStyle="#7A4E00";g.fillRect(x+64,top+25,6,6)}
+  if(type===3){spr(body,pal,x-36,top+30,3)}
 }
 function label(t,cx,y,col){
   g.font=font(14);g.textAlign="center";g.textBaseline="alphabetic";
@@ -148,18 +161,18 @@ function finish(won){
 function draw(){
   g.save();
   if(shake>0)g.translate(Math.round((Math.random()-.5)*8),Math.round((Math.random()-.5)*6));
-  g.fillStyle="#8EDBFF";g.fillRect(-10,-10,W+20,H+20);g.fillStyle="#B9EAFF";g.fillRect(0,210,W,45);g.fillStyle="#E1F6FF";g.fillRect(0,255,W,45);
-  g.fillStyle="#FFD93D";[[312,56,40,8],[300,64,64,8],[292,72,80,24],[300,96,64,8],[312,104,40,8]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
-  clouds.forEach(function(c){var x=Math.round((c.x+clock*6)%(W+80))-80;g.fillStyle="#FFFFFF";g.fillRect(x,c.y+8,56,12);g.fillRect(x+8,c.y,26,10);g.fillRect(x+30,c.y+4,18,8)});
-  g.fillStyle="#9BE8B0";[[0,268,210,32],[44,252,120,16],[370,262,270,38],[436,246,150,16]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
-  g.fillStyle="#6FDB8F";g.fillRect(0,GY,W,H-GY);
-  g.fillStyle="#8FE9A8";for(var y=GY+16;y<H;y+=16)g.fillRect(0,y,W,2);
+  g.fillStyle=TH.sky;g.fillRect(-10,-10,W+20,H+20);g.fillStyle=TH.band1;g.fillRect(0,210,W,45);g.fillStyle=TH.band2;g.fillRect(0,255,W,45);
+  g.fillStyle=TH.sun;[[312,56,40,8],[300,64,64,8],[292,72,80,24],[300,96,64,8],[312,104,40,8]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
+  clouds.forEach(function(c){var x=Math.round((c.x+clock*6)%(W+80))-80;g.fillStyle=TH.cloud;g.fillRect(x,c.y+8,56,12);g.fillRect(x+8,c.y,26,10);g.fillRect(x+30,c.y+4,18,8)});
+  g.fillStyle=TH.hill;[[0,268,210,32],[44,252,120,16],[370,262,270,38],[436,246,150,16]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
+  g.fillStyle=TH.ground;g.fillRect(0,GY,W,H-GY);
+  g.fillStyle=TH.line;for(var y=GY+16;y<H;y+=16)g.fillRect(0,y,W,2);
   for(var x=0;x<W;x+=40)g.fillRect(x,GY,2,H-GY);
-  g.fillStyle="#1E7A46";g.fillRect(0,GY,W,4);
+  g.fillStyle=TH.edge;g.fillRect(0,GY,W,4);
 
   var blink=bubble&&Math.floor(clock*8)%2;
-  spr(BOSS,{P:"#8B5CF6",D:"#3B1D8F",K:"#FF8AD8",R:blink?"#FFFFFF":"#FF3B3B",Y:"#FF8A00"},10,GY-96,8);
-  label(G.boss.toUpperCase(),58,GY+24,"#3B1D8F");
+  spr(ART.boss,{P:TH.bossP,D:TH.bossD,K:TH.bossK,R:blink?"#FFFFFF":"#FF3B3B",Y:TH.bossY},10,GY-96,8);
+  label(G.boss.toUpperCase(),58,GY+24,"#1E1147");
   if(bubble){
     g.font=font(13);var w=Math.ceil(g.measureText(bubble.text).width)+16;
     g.fillStyle="#1E1147";g.fillRect(8,112,w+8,36);g.fillRect(48,152,14,14);g.fillRect(52,170,10,10);g.fillRect(55,184,7,7);g.fillStyle="#FFFFFF";g.fillRect(12,116,w,28);g.fillRect(51,155,8,8);g.fillRect(54,172,6,6);
@@ -167,7 +180,7 @@ function draw(){
   }
 
   var lightOn=Math.floor(clock*3)%2;
-  spr(BASE,{M:hurt>0?"#FF3B3B":"#5F6B8A",N:"#1C2340",G:lightOn?"#3DFF9A":"#1F7A4D",A:hurt>0?"#FF3B3B":"#FFC43D"},552,GY-112,8);
+  spr(ART.base,{M:hurt>0?"#FF3B3B":TH.baseM,N:TH.baseN,G:lightOn?"#3DFF9A":"#1F7A4D",A:hurt>0?"#FF3B3B":"#FFC43D"},552,GY-112,8);
   label(G.base.toUpperCase(),592,GY+24,"#1C2340");
   spr(HERO,{H:"#3B2414",S:"#F2B98A",E:"#1E1147",T:"#19C2B4",C:"#6BE6FF",L:"#2B3A8C"},474,GY-84,7);
   label("YOU",509,GY+44,"#0B6B62");
@@ -177,13 +190,8 @@ function draw(){
     var t=TYPES[b.type],grey=level===2&&!b.demo;
     var step=b.demo?0:Math.floor(b.x/10)%2,bob=b.demo?0:step*3;
     var pal={B:b.flash>0?"#FFFFFF":(grey?"#6C6C8A":t.col),D:grey?"#3F3F5C":t.dark,W:"#FFFFFF",E:"#1E1147"};
-    spr(BOT.concat(LEGS[step]),pal,b.x,GY-60-bob,6);
-    var top=GY-60-bob,cx=b.x+30,acc=grey?"#6C6C8A":t.col;
-    // one shape per slot, so level 2 (no colours) is still readable
-    if(b.type===0){g.fillStyle="#1E1147";g.fillRect(cx-3,top-12,6,12);g.fillStyle=acc;g.fillRect(cx-9,top-21,18,9)}
-    if(b.type===1){g.fillStyle="#1E1147";g.fillRect(b.x+3,top-3,54,6);g.fillRect(b.x+15,top-15,30,12)}
-    if(b.type===2){g.fillStyle="#FFB800";g.fillRect(b.x+60,top+21,15,15);g.fillRect(b.x+75,top+26,18,6);g.fillRect(b.x+84,top+32,6,6);g.fillStyle="#7A4E00";g.fillRect(b.x+64,top+25,6,6)}
-    if(b.type===3){spr(BOT.concat(LEGS[step]),pal,b.x-36,GY-30-bob,3)}
+    var top=GY-60-bob,cx=b.x+30;
+    enemy(b.type,b.x,top,pal,step,grey?"#6C6C8A":t.col);
     g.font=font(13);var tw=Math.ceil(g.measureText(t.name).width),lx=Math.round(cx-tw/2-6);
     g.fillStyle="#1E1147";g.fillRect(lx,top-46,tw+12,17);g.fillStyle=grey?"#FFFFFF":t.col;g.fillRect(lx,top-29,tw+12,3);
     g.textAlign="center";g.textBaseline="alphabetic";g.fillText(t.name,cx,top-33);
@@ -196,8 +204,8 @@ function draw(){
 
   for(var h=0;h<3;h++)spr(HEART,{R:h<hearts?"#FF2E63":"#A9C3D6"},W-38-h*34,12,4);
   g.font=font(18);g.textAlign="left";g.textBaseline="alphabetic";
-  g.fillStyle="#FFFFFF";g.fillText("STOPPED "+blocked,16,30);g.fillStyle="#1E1147";g.fillText("STOPPED "+blocked,14,28);
-  if(state!=="title"){g.fillStyle="#FFFFFF";g.fillText("LEVEL "+level,16,52);g.fillStyle="#D4145F";g.fillText("LEVEL "+level,14,50)}
+  g.fillStyle=TH.hudShadow;g.fillText("STOPPED "+blocked,16,30);g.fillStyle=TH.hud;g.fillText("STOPPED "+blocked,14,28);
+  if(state!=="title"){g.fillStyle=TH.hudShadow;g.fillText("LEVEL "+level,16,52);g.fillStyle=TH.dark?"#FF8AD8":"#D4145F";g.fillText("LEVEL "+level,14,50)}
   g.restore();
 }
 
@@ -207,6 +215,9 @@ document.addEventListener("keydown",function(e){
   var i="1234".indexOf(e.key);
   if(e.key.length===1&&i>=0){e.preventDefault();use(i)}
 });
+// legend pictures: same drawing code as the scene, pointed at each card's small canvas
+legCv.forEach(function(c,i){var scene=g,t=TYPES[i];g=c.getContext("2d");
+  enemy(i,40,24,{B:t.col,D:t.dark,W:"#FFFFFF",E:"#1E1147"},0,t.col);g=scene});
 titleScreen();
 requestAnimationFrame(loop);
 }
