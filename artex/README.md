@@ -21,7 +21,7 @@ A robot planner sends worker bots toward your server. Pick the right defence for
 
 ## Run it
 
-Open `index.html` in a browser. It loads two fonts from Google Fonts and otherwise works offline.
+Play at https://mjha-arya.github.io/gamifying-cyber/artex/ or open `index.html` from a copy of the whole repo (it needs `engine.js` and `engine.css` from the folder above). Nothing is downloaded from anywhere else.
 
 ## Background reading
 

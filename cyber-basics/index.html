@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber Dash: learn the basics of cybersecurity</title>
+<meta name="description" content="A pixel-art arcade game that teaches beginners the four most common cyber attacks and the everyday habit that stops each one.">
+<link rel="stylesheet" href="../engine.css">
+</head>
+<body>
+<main id="game"></main>
+<script src="../engine.js"></script>
+<script>
+CyberGame({
+  title:"Cyber Dash",
+  boss:"attacker",enemy:"attack",base:"your stuff",
+  idle:"The attacker is picking its next trick…",
+  newJob:"NEW TRICK: ",blocked:"BLOCKED! TRYING AGAIN…",
+  intro:{title:"Meet the cast",lines:[
+    "The purple robot is an attacker. Most attacks aren’t clever. They’re the same four tricks, tried on millions of people.",
+    "You’re the one with the shield. Each trick has one habit that beats it, so pick the right button before the attack reaches your stuff. You have three lives."]},
+  adapt:{title:"The attacker tried again",
+    line:"Attackers repeat what works and don’t give up after one try. That’s why these have to be habits, not one-offs."},
+  winLine:"The attacker ran out of tricks. Here’s what you just practised:",
+  loseLine:"Too many attacks got through. Here’s what to remember for the next run:",
+  takeaways:[
+    "Most attacks are a few common tricks, not movie-style hacking.",
+    "Pause before you click. Check who really sent the message.",
+    "Use a long, different password for each account, and turn on a second sign-in step.",
+    "Install updates when they arrive. They close flaws attackers already know.",
+    "Keep a separate backup, so losing your files isn’t a disaster."],
+  types:[
+    {name:"PHISHER",emoji:"🎣",stop:"Stop and check",toolEmoji:"🧐",
+      job:"Sends a fake message that looks real, to get you to click a link or type in your password.",
+      why:"Check who really sent it. If you’re unsure, don’t click: go to the website yourself or ask the sender another way.",
+      win:"Checked. The fake message got nothing.",
+      hint:"It’s pretending to be someone you trust."},
+    {name:"CRACKER",emoji:"🔨",stop:"Add a second step",toolEmoji:"📱",
+      job:"Tries stolen and easy-to-guess passwords on your accounts until one works.",
+      why:"Use a long, different password for each account and turn on a second sign-in step, so a password alone isn’t enough.",
+      win:"It had a password, but not your second step.",
+      hint:"It’s trying passwords."},
+    {name:"BUG HUNTER",emoji:"🐛",stop:"Update now",toolEmoji:"🔄",
+      job:"Looks for apps and devices that haven’t installed their latest update, and uses the old flaw to get in.",
+      why:"Install updates when they arrive. Each one closes flaws attackers already know about.",
+      win:"Updated. The old flaw is gone.",
+      hint:"It wants out-of-date software."},
+    {name:"LOCKER",emoji:"🔒",stop:"Use the backup",toolEmoji:"💾",
+      job:"Ransomware. It scrambles your files and demands money to give them back.",
+      why:"Keep a copy of your files somewhere separate, so you can restore them without paying.",
+      win:"Files restored from the backup. No ransom paid.",
+      hint:"It’s after your files. Have a spare copy."}]
+});
+</script>
+</body>
+</html>

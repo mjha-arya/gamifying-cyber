@@ -4,316 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planner Panic: stop the ARTEX bots</title>
-<meta name="claude:search" content="A pixel-art arcade game that teaches beginners how the ARTEX agentic attack framework works. A robot planner sends colourful worker bots marching toward your server, and you pick the right defence to zap each one before it arrives. Two levels, three lives, with short lessons after every block. Retro lane-defence game, cybersecurity awareness, agentic AI threats.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>
-:root{
-  color-scheme:light;--bg:#D9F2FF;--panel:#FFFFFF;--ink:#1E1147;--muted:#4A4F7A;--edge:#1E1147;--hot:#D4145F;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){color-scheme:light;--bg:#C4E9FF}
-}
-:root[data-theme="dark"]{color-scheme:light;--bg:#C4E9FF}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pixelify Sans","Trebuchet MS",Verdana,sans-serif;font-size:1.125rem;line-height:1.45}
-main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem 2.5rem}
-h1{font-family:"Press Start 2P","Courier New",monospace;font-size:clamp(1.05rem,4.6vw,1.6rem);line-height:1.4;margin:0 0 1rem;color:var(--hot)}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid var(--edge);background:#8EDBFF}
-.panel{background:var(--panel);border:4px solid var(--edge);border-top:0;padding:.875rem 1rem;min-height:7.5rem}
-.panel h2{font-size:1.375rem;line-height:1.2;margin:0 0 .25rem}
-.panel p{margin:0 0 .625rem;max-width:36rem}
-.panel ul{margin:0 0 .75rem;padding-left:1.25rem;max-width:36rem}
-.panel li{margin-bottom:.25rem}
-.sub{color:var(--muted)}
-button{font:inherit;cursor:pointer}
-.go{font-weight:700;background:var(--hot);color:#fff;border:0;padding:.625rem 1.125rem;box-shadow:4px 4px 0 var(--edge)}
-.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--edge)}
-.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem;margin-top:.875rem}
-@media (min-width:36rem){.tools{grid-template-columns:repeat(4,1fr)}}
-.tool{border:4px solid var(--edge);padding:.625rem .5rem;font-weight:700;font-size:1.0625rem;line-height:1.15;text-align:center;box-shadow:4px 4px 0 var(--edge)}
-.tool:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--edge)}
-.tool:disabled{opacity:.45;cursor:default}
-.tool kbd{display:block;font-family:"Press Start 2P","Courier New",monospace;font-size:.625rem;margin-bottom:.375rem;opacity:.75}
-.t-patch{background:#FF4D6D;color:#2A0010}
-.t-hunt{background:#FFC43D;color:#2A1B00}
-.t-keys{background:#B98BFF;color:#1C0A3D}
-.t-lock{background:#3DDC97;color:#00291A}
-.tool .em{display:block;font-size:1.625rem;line-height:1.2;margin-bottom:.125rem}
-.lg-h{font-size:1.375rem;margin:1.75rem 0 .625rem}
-.legend{display:grid;gap:.75rem}
-@media (min-width:36rem){.legend{grid-template-columns:repeat(2,1fr)}}
-.lg{background:var(--panel);border:4px solid;border-left-width:16px;padding:.625rem .875rem}
-.lg-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem}
-.lg-em{font-size:1.75rem;line-height:1}
-.lg-name{font-weight:700;font-size:1.375rem;color:var(--ink)}
-.lg p{margin:0 0 .375rem;color:var(--ink)}
-.lg p.sub{color:var(--muted);margin:0}
-button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
-</style>
+<meta name="description" content="A pixel-art arcade game that teaches beginners how the ARTEX agentic attack framework works, and the everyday defences that stop it.">
+<link rel="stylesheet" href="../engine.css">
 </head>
 <body>
-<main>
-  <h1>Planner Panic</h1>
-  <canvas id="cv" width="640" height="380" role="img" aria-label="Pixel-art scene: a robot planner on the left sends worker bots toward your server on the right, guarded by your character."></canvas>
-  <div class="panel" id="panel" aria-live="polite"></div>
-  <div class="tools" id="tools">
-    <button class="tool t-patch" data-tool="patch" disabled><kbd>1</kbd><span class="em" aria-hidden="true">🩹</span>Patch and reboot</button>
-    <button class="tool t-hunt" data-tool="hunt" disabled><kbd>2</kbd><span class="em" aria-hidden="true">🔦</span>Hunt it down</button>
-    <button class="tool t-keys" data-tool="keys" disabled><kbd>3</kbd><span class="em" aria-hidden="true">🔐</span>Swap the keys</button>
-    <button class="tool t-lock" data-tool="lock" disabled><kbd>4</kbd><span class="em" aria-hidden="true">🧱</span>Lock it down</button>
-  </div>
-  <h2 class="lg-h">Who’s who, and how to stop them</h2>
-  <div class="legend" id="legend"></div>
-</main>
+<main id="game"></main>
+<script src="../engine.js"></script>
 <script>
-(function(){
-var cv=document.getElementById("cv"),g=cv.getContext("2d");
-g.imageSmoothingEnabled=false;
-var W=640,H=380,GY=300;
-var P2P='"Press Start 2P","Courier New",monospace';
-
-var TYPES={
-  scan:{name:"SCANNER",col:"#FF4D6D",dark:"#A3122E",tool:"patch",
-    emoji:"📡",toolEmoji:"🩹",
-    job:"Searches the internet for servers that haven’t installed the latest security update.",
-    why:"Install the update and restart the server, so there’s no gap left to find.",
-    stop:"Patch and reboot",
-    win:"Patched and rebooted. There’s no flaw left for it to find.",
-    hint:"It’s looking for a missing update."},
-  snoop:{name:"SNOOPER",col:"#FFC43D",dark:"#A66A00",tool:"hunt",
-    emoji:"👀",toolEmoji:"🔦",
-    job:"Already inside a server. Pokes around to see what’s there and what it can reach.",
-    why:"Search your security logs for odd activity, then remove the intruder.",
-    stop:"Hunt it down",
-    win:"Spotted. ARTEX bots are noisy and often leave their own name behind.",
-    hint:"It’s sneaking around. Someone needs to go looking."},
-  keys:{name:"KEY THIEF",col:"#B98BFF",dark:"#5B2FB0",tool:"keys",
-    emoji:"🗝️",toolEmoji:"🔐",
-    job:"Copies the server’s secret keys so the attacker can get back in later, even after you patch.",
-    why:"Replace the keys with new ones, so the stolen copies stop working.",
-    stop:"Swap the keys",
-    win:"Keys swapped. The copies it stole are now useless.",
-    hint:"It’s copying keys. Make the copies worthless."},
-  spread:{name:"SPREADER",col:"#3DDC97",dark:"#0E7A4C",tool:"lock",
-    emoji:"🦠",toolEmoji:"🧱",
-    job:"Uses one broken-into server to jump to other computers on your network.",
-    why:"Limit what the server is allowed to reach, so there’s nowhere to jump.",
-    stop:"Lock it down",
-    win:"Locked down. The bot has nowhere to go.",
-    hint:"It wants to roam. Give it nowhere to go."}
-};
-var TOOLCOL={patch:"#FF4D6D",hunt:"#FFC43D",keys:"#B98BFF",lock:"#3DDC97"};
-
-var BOT=["...BBBB...","..BBBBBB..",".BBWBBWBB.",".BBEBBEBB.",".BBBBBBBB.","..BDDDDB..",".BBBBBBBB.",".B.BBBB.B."];
-var LEGS=[["...B..B...","..BB..BB.."],["...B..B...","...BB..BB."]];
-var PLANNER=[".....YY.....",".....PP.....","..PPPPPPPP..",".PPKKPPKKPP.",".PPRRPPRRPP.",".PPPPPPPPPP.",".PPDDDDDDPP.",".PPPPPPPPPP.","PPPPPPPPPPPP","PP.PPPPPP.PP","...PP..PP...","..PPP..PPP.."];
-var HERO=["...HHHH...","..HHHHHH..","..HSSSSH..","..SESSES..","..SSSSSS..",".CTTTTTT..","CCCTTTTTT.","CCCTTTTTS.","CCCTTTT...",".C.LLLL...","...L..L...","..LL..LL.."];
-var SERVER=["MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MM......MM"];
-var HEART=[".RR.RR.","RRRRRRR","RRRRRRR",".RRRRR.","..RRR..","...R..."];
-
-function spr(rows,pal,px,py,s){
-  px=Math.round(px);py=Math.round(py);
-  for(var r=0;r<rows.length;r++){var row=rows[r];
-    for(var c=0;c<row.length;c++){var ch=row[c];if(ch==="."||!pal[ch])continue;
-      g.fillStyle=pal[ch];g.fillRect(px+c*s,py+r*s,s,s);}}
-}
-function label(t,cx,y,col,size){
-  g.font=(size||8)+"px "+P2P;g.textAlign="center";g.textBaseline="alphabetic";
-  g.fillStyle="#FFFFFF";g.fillText(t,cx+1,y+1);
-  g.fillStyle=col||"#1E1147";g.fillText(t,cx,y);
-}
-
-var clouds=[{x:40,y:58},{x:230,y:92},{x:420,y:50},{x:560,y:104}];
-
-var state="title",level=1,bots=[],queue=[],spawnT=0,hearts=3,blocked=0,seen={},parts=[],beam=null,bubble=null,shake=0,clock=0,hurt=0,lastMsg="";
-
-var panel=document.getElementById("panel");
-var toolBtns=document.querySelectorAll(".tool");
-function setTools(on){toolBtns.forEach(function(b){b.disabled=!on})}
-function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
-function nice(s){return s.charAt(0)+s.slice(1).toLowerCase()}
-
-function card(title,lines,btn,cb,list){
-  setTools(false);panel.textContent="";
-  panel.appendChild(el("h2",title));
-  lines.forEach(function(l){panel.appendChild(el("p",l))});
-  if(list){var ul=el("ul");list.forEach(function(l){ul.appendChild(el("li",l))});panel.appendChild(ul)}
-  var b=el("button",btn,"go");b.type="button";b.addEventListener("click",cb);panel.appendChild(b);b.focus({preventScroll:true});
-}
-function playPanel(){
-  panel.textContent="";
-  var f=front();
-  if(f){var t=TYPES[f.type];panel.appendChild(el("h2","Closest bot: "+t.emoji+" "+nice(t.name)));panel.appendChild(el("p","What it does: "+t.job))}
-  else{panel.appendChild(el("h2","All clear for a moment"));panel.appendChild(el("p","The planner is writing its next job…","sub"))}
-  if(lastMsg)panel.appendChild(el("p",lastMsg,"sub"));
-}
-
-function front(){var f=null;bots.forEach(function(b){if(!f||b.x>f.x)f=b});return f}
-function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
-
-function titleScreen(){
-  state="title";bots=[];var xs=[112,214,290,376],ks=["scan","spread","snoop","keys"];
-  ks.forEach(function(k,n){bots.push({type:k,x:xs[n],demo:true})});
-  card("Meet the cast",[
+CyberGame({
+  title:"Planner Panic",
+  boss:"planner",enemy:"bot",base:"your server",
+  idle:"The planner is writing its next job…",
+  newJob:"NEW JOB: ",blocked:"BLOCKED! RE-PLANNING…",
+  intro:{title:"Meet the cast",lines:[
     "The purple robot is the ARTEX planner. It doesn’t attack anything itself. It writes small jobs and hands them to worker bots.",
-    "You’re the one with the shield. Each bot needs a different defence, so pick the right button before it reaches your server. You have three lives."
-  ],"Start level 1",function(){newGame()});
-}
-function newGame(){hearts=3;blocked=0;seen={};lastMsg="";startLevel(1)}
-function startLevel(n){
-  level=n;bots=[];parts=[];
-  queue=n===1?["scan","scan","snoop","scan","keys","snoop","spread","keys","spread","scan"]
-            :shuffle(["scan","scan","scan","snoop","snoop","snoop","keys","keys","keys","spread","spread","spread"]);
-  spawnT=.6;state="play";setTools(true);playPanel();
-}
-function spawn(){
-  var type=queue.shift(),t=TYPES[type];
-  bots.push({type:type,x:118});
-  bubble={text:"NEW JOB: "+t.name,t:1.6};
-  if(!seen[type]){
-    seen[type]=1;state="card";
-    card("New bot: "+t.emoji+" "+nice(t.name),["What it does: "+t.job,"How to stop it: "+t.toolEmoji+" "+t.stop+". "+t.why],"Got it",function(){state="play";setTools(true);playPanel()});
-  }else playPanel();
-}
-function burst(x,y,col){for(var k=0;k<16;k++)parts.push({x:x,y:y,vx:(Math.random()-.5)*260,vy:-Math.random()*220-30,t:.6,col:k%3?col:"#FFFFFF"})}
-
-function use(tool){
-  if(state!=="play")return;
-  var f=front();
-  if(!f){lastMsg="No bot in range yet.";playPanel();return}
-  var t=TYPES[f.type];
-  beam={x:f.x+30,col:TOOLCOL[tool],t:.16};
-  if(t.tool===tool){
-    bots.splice(bots.indexOf(f),1);blocked++;burst(f.x+30,GY-30,level===2?"#6C6C8A":t.col);
-    lastMsg=t.win;bubble={text:"BLOCKED! RE-PLANNING…",t:1.4};
-  }else{
-    lastMsg="That doesn’t stop a "+t.name.toLowerCase()+". "+t.hint;f.flash=.25;
-  }
-  playPanel();
-}
-
-function update(dt){
-  clock+=dt;
-  if(bubble){bubble.t-=dt;if(bubble.t<=0)bubble=null}
-  if(beam){beam.t-=dt;if(beam.t<=0)beam=null}
-  if(shake>0)shake-=dt;if(hurt>0)hurt-=dt;
-  parts=parts.filter(function(p){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;return p.t>0});
-  if(state!=="play")return;
-  var speed=level===1?40:58,max=level===1?1:3;
-  spawnT-=dt;
-  if(queue.length&&spawnT<=0&&bots.length<max){spawn();spawnT=level===1?1.1:2.4;if(state!=="play")return}
-  for(var k=bots.length-1;k>=0;k--){
-    var b=bots[k];b.x+=speed*dt;if(b.flash)b.flash-=dt;
-    if(b.x>=408){
-      var t=TYPES[b.type];bots.splice(k,1);hearts--;shake=.35;hurt=.5;
-      lastMsg="A "+t.name.toLowerCase()+" got in. “"+t.stop+"” would have stopped it.";
-      if(hearts<=0){finish(false);return}
-      playPanel();
-    }
-  }
-  if(!queue.length&&!bots.length){
-    if(level===1){
-      state="card";
-      card("The planner adapted",[
-        "You blocked every route, so the planner changed its approach. That’s what makes ARTEX different from an ordinary attack script: when something fails, it tries something else.",
-        "Level 2: the bots have lost their colours and now arrive faster and in groups. Use each bot’s name, emoji and shape to choose your defence."
-      ],"Start level 2",function(){startLevel(2)});
-    }else finish(true);
-  }
-}
-
-function finish(won){
-  state="end";bots=[];
-  card(won?"Server safe. You blocked "+blocked+" bots":"Server breached after "+blocked+" blocks",
-    [won?"The planner ran out of routes. Here’s what you just practised:":"The planner kept finding another way in. Here’s what to remember for the next run:"],
-    "Play again",function(){newGame()},[
-      "ARTEX is a planner plus workers. The planner writes small jobs and the workers carry them out.",
-      "It adapts. Block one route and it tries another.",
-      "It uses no new tricks, so everyday habits still stop it: patch, reboot, limit access.",
-      "It’s noisy, so looking for it works.",
-      "Patching locks the door. Swap the keys too, in case copies were taken."
-    ]);
-}
-
-function draw(){
-  g.save();
-  if(shake>0)g.translate(Math.round((Math.random()-.5)*8),Math.round((Math.random()-.5)*6));
-  g.fillStyle="#8EDBFF";g.fillRect(-10,-10,W+20,H+20);g.fillStyle="#B9EAFF";g.fillRect(0,210,W,45);g.fillStyle="#E1F6FF";g.fillRect(0,255,W,45);
-  g.fillStyle="#FFD93D";[[312,56,40,8],[300,64,64,8],[292,72,80,24],[300,96,64,8],[312,104,40,8]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
-  clouds.forEach(function(c){var x=Math.round((c.x+clock*6)%(W+80))-80;g.fillStyle="#FFFFFF";g.fillRect(x,c.y+8,56,12);g.fillRect(x+8,c.y,26,10);g.fillRect(x+30,c.y+4,18,8)});
-  g.fillStyle="#9BE8B0";[[0,268,210,32],[44,252,120,16],[370,262,270,38],[436,246,150,16]].forEach(function(r){g.fillRect(r[0],r[1],r[2],r[3])});
-  g.fillStyle="#6FDB8F";g.fillRect(0,GY,W,H-GY);
-  g.fillStyle="#8FE9A8";for(var y=GY+16;y<H;y+=16)g.fillRect(0,y,W,2);
-  for(var x=0;x<W;x+=40)g.fillRect(x,GY,2,H-GY);
-  g.fillStyle="#1E7A46";g.fillRect(0,GY,W,4);
-
-  var blink=bubble&&Math.floor(clock*8)%2;
-  spr(PLANNER,{P:"#8B5CF6",D:"#3B1D8F",K:"#FF8AD8",R:blink?"#FFFFFF":"#FF3B3B",Y:"#FF8A00"},10,GY-96,8);
-  label("PLANNER",58,GY+24,"#3B1D8F",10);
-  if(bubble){
-    g.font="8px "+P2P;var w=Math.ceil(g.measureText(bubble.text).width)+16;
-    g.fillStyle="#1E1147";g.fillRect(8,112,w+8,36);g.fillRect(48,152,14,14);g.fillRect(52,170,10,10);g.fillRect(55,184,7,7);g.fillStyle="#FFFFFF";g.fillRect(12,116,w,28);g.fillRect(51,155,8,8);g.fillRect(54,172,6,6);
-    g.fillStyle="#1E1147";g.textAlign="left";g.textBaseline="alphabetic";g.fillText(bubble.text,20,135);
-  }
-
-  var lightOn=Math.floor(clock*3)%2;
-  spr(SERVER,{M:hurt>0?"#FF3B3B":"#5F6B8A",N:"#1C2340",G:lightOn?"#3DFF9A":"#1F7A4D",A:hurt>0?"#FF3B3B":"#FFC43D"},552,GY-112,8);
-  label("SERVER",592,GY+24,"#1C2340",10);
-  spr(HERO,{H:"#3B2414",S:"#F2B98A",E:"#1E1147",T:"#19C2B4",C:"#6BE6FF",L:"#2B3A8C"},474,GY-84,7);
-  label("YOU",509,GY+24,"#0B6B62",10);
-
-  var f=front();
-  bots.forEach(function(b){
-    var t=TYPES[b.type],grey=level===2&&!b.demo;
-    var step=b.demo?0:Math.floor(b.x/10)%2,bob=b.demo?0:step*3;
-    var pal={B:b.flash>0?"#FFFFFF":(grey?"#6C6C8A":t.col),D:grey?"#3F3F5C":t.dark,W:"#FFFFFF",E:"#1E1147"};
-    spr(BOT.concat(LEGS[step]),pal,b.x,GY-60-bob,6);
-    var top=GY-60-bob,cx=b.x+30,acc=grey?"#6C6C8A":t.col;
-    if(b.type==="scan"){g.fillStyle="#1E1147";g.fillRect(cx-3,top-12,6,12);g.fillStyle=acc;g.fillRect(cx-9,top-21,18,9)}
-    if(b.type==="snoop"){g.fillStyle="#1E1147";g.fillRect(b.x+3,top-3,54,6);g.fillRect(b.x+15,top-15,30,12)}
-    if(b.type==="keys"){g.fillStyle="#FFB800";g.fillRect(b.x+60,top+21,15,15);g.fillRect(b.x+75,top+26,18,6);g.fillRect(b.x+84,top+32,6,6);g.fillStyle="#7A4E00";g.fillRect(b.x+64,top+25,6,6)}
-    if(b.type==="spread"){spr(BOT.concat(LEGS[step]),pal,b.x-36,GY-30-bob,3)}
-    g.font="8px "+P2P;var tw=Math.ceil(g.measureText(t.name).width),lx=Math.round(cx-tw/2-6);
-    g.fillStyle="#1E1147";g.fillRect(lx,top-46,tw+12,17);g.fillStyle=grey?"#FFFFFF":t.col;g.fillRect(lx,top-29,tw+12,3);
-    g.textAlign="center";g.textBaseline="alphabetic";g.fillText(t.name,cx,top-34);
-    g.font='24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillStyle="#1E1147";g.fillText(t.emoji,cx,top-52);
-    if(b===f&&state==="play"){var ay=GY-154+Math.round(Math.sin(clock*8)*2);g.fillStyle="#D4145F";g.fillRect(cx-9,ay,18,6);g.fillRect(cx-4,ay+6,8,5)}
-  });
-
-  if(beam){g.fillStyle=beam.col;for(var bx=beam.x;bx<468;bx+=14)g.fillRect(Math.round(bx),GY-40,10,8)}
-  parts.forEach(function(p){g.fillStyle=p.col;g.fillRect(Math.round(p.x),Math.round(p.y),7,7)});
-
-  for(var h=0;h<3;h++)spr(HEART,{R:h<hearts?"#FF2E63":"#A9C3D6"},W-38-h*34,12,4);
-  g.font="12px "+P2P;g.textAlign="left";g.textBaseline="alphabetic";
-  g.fillStyle="#FFFFFF";g.fillText("BLOCKED "+blocked,16,30);g.fillStyle="#1E1147";g.fillText("BLOCKED "+blocked,14,28);
-  if(state!=="title"){g.fillStyle="#FFFFFF";g.fillText("LEVEL "+level,16,52);g.fillStyle="#D4145F";g.fillText("LEVEL "+level,14,50)}
-  g.restore();
-}
-
-var last=0;
-function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
-
-toolBtns.forEach(function(b){b.addEventListener("click",function(){use(b.dataset.tool)})});
-document.addEventListener("keydown",function(e){
-  var m={"1":"patch","2":"hunt","3":"keys","4":"lock"}[e.key];
-  if(m){e.preventDefault();use(m)}
+    "You’re the one with the shield. Each bot needs a different defence, so pick the right button before it reaches your server. You have three lives."]},
+  adapt:{title:"The planner adapted",
+    line:"You blocked every route, so the planner changed its approach. That’s what makes ARTEX different from an ordinary attack script: when something fails, it tries something else."},
+  winLine:"The planner ran out of routes. Here’s what you just practised:",
+  loseLine:"The planner kept finding another way in. Here’s what to remember for the next run:",
+  takeaways:[
+    "ARTEX is a planner plus workers. The planner writes small jobs and the workers carry them out.",
+    "It adapts. Block one route and it tries another.",
+    "It uses no new tricks, so everyday habits still stop it: patch, reboot, limit access.",
+    "It’s noisy, so looking for it works.",
+    "Patching locks the door. Swap the keys too, in case copies were taken."],
+  types:[
+    {name:"SCANNER",emoji:"📡",stop:"Patch and reboot",toolEmoji:"🩹",
+      job:"Searches the internet for servers that haven’t installed the latest security update.",
+      why:"Install the update and restart the server, so there’s no gap left to find.",
+      win:"Patched and rebooted. There’s no flaw left for it to find.",
+      hint:"It’s looking for a missing update."},
+    {name:"SNOOPER",emoji:"👀",stop:"Hunt it down",toolEmoji:"🔦",
+      job:"Already inside a server. Pokes around to see what’s there and what it can reach.",
+      why:"Search your security logs for odd activity, then remove the intruder.",
+      win:"Spotted. ARTEX bots are noisy and often leave their own name behind.",
+      hint:"It’s sneaking around. Someone needs to go looking."},
+    {name:"KEY THIEF",emoji:"🗝️",stop:"Swap the keys",toolEmoji:"🔐",
+      job:"Copies the server’s secret keys so the attacker can get back in later, even after you patch.",
+      why:"Replace the keys with new ones, so the stolen copies stop working.",
+      win:"Keys swapped. The copies it stole are now useless.",
+      hint:"It’s copying keys. Make the copies worthless."},
+    {name:"SPREADER",emoji:"🦠",stop:"Lock it down",toolEmoji:"🧱",
+      job:"Uses one broken-into server to jump to other computers on your network.",
+      why:"Limit what the server is allowed to reach, so there’s nowhere to jump.",
+      win:"Locked down. The bot has nowhere to go.",
+      hint:"It wants to roam. Give it nowhere to go."}]
 });
-
-titleScreen();
-(function(){var L=document.getElementById("legend"),n=0;Object.keys(TYPES).forEach(function(k){var t=TYPES[k];n++;
-  var c=el("div",null,"lg");c.style.borderColor=t.col;
-  var head=el("div",null,"lg-head");head.appendChild(el("span",t.emoji,"lg-em"));head.appendChild(el("span",nice(t.name),"lg-name"));c.appendChild(head);
-  c.appendChild(el("p","What it does: "+t.job));
-  var s=el("p");s.appendChild(el("b","Stop it with: "+t.toolEmoji+" "+t.stop+" (key "+n+")"));c.appendChild(s);
-  c.appendChild(el("p",t.why,"sub"));L.appendChild(c)})})();
-var started=false;function start(){if(started)return;started=true;requestAnimationFrame(loop)}
-if(document.fonts&&document.fonts.load){document.fonts.load('8px "Press Start 2P"').then(start,start);setTimeout(start,1200)}else start();
-})();
 </script>
 </body>
 </html>

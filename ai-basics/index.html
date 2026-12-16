@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model Mayhem: learn the basics of AI</title>
+<meta name="description" content="A pixel-art arcade game that teaches beginners how an AI model works by catching its four most common slip-ups.">
+<link rel="stylesheet" href="../engine.css">
+</head>
+<body>
+<main id="game"></main>
+<script src="../engine.js"></script>
+<script>
+CyberGame({
+  title:"Model Mayhem",
+  boss:"AI model",enemy:"slip",base:"your work",
+  idle:"The model is writing its next answer…",
+  newJob:"NEW ANSWER: ",blocked:"CAUGHT! NEXT ANSWER…",
+  intro:{title:"Meet the cast",lines:[
+    "The purple robot is an AI model. It’s a pattern-matcher, not a brain: it learned from a huge number of examples and predicts what should come next.",
+    "That makes it useful, and it also causes four kinds of slip-up. You’re the one with the shield. Pick the right habit for each slip before it reaches your work. You have three lives."]},
+  adapt:{title:"More answers, faster",
+    line:"The model never gets tired, so the answers keep coming. The more you rely on it, the more these four habits matter."},
+  winLine:"Every slip caught. Here’s what you just practised:",
+  loseLine:"Too many slips got through. Here’s what to remember for the next run:",
+  takeaways:[
+    "An AI model learns patterns from examples. It doesn’t think or know things the way a person does.",
+    "It predicts likely words, so it can be confidently wrong. Check the facts that matter.",
+    "Its answers reflect its examples, including anything unfair in them.",
+    "It only knows what you tell it. Clear instructions get better answers.",
+    "Treat what you type as shared. Keep secrets out."],
+  types:[
+    {name:"GUESSER",emoji:"🎲",stop:"Check the facts",toolEmoji:"🔎",
+      job:"An AI writes the words most likely to come next. It doesn’t look facts up, so it can sound sure and still be wrong.",
+      why:"Compare the answer with a source you trust before you use it.",
+      win:"Checked. The made-up fact never reached your work.",
+      hint:"It sounds sure, but is it true?"},
+    {name:"COPYCAT",emoji:"🦜",stop:"Fix the examples",toolEmoji:"📚",
+      job:"An AI learns from examples. If those examples were lopsided or unfair, its answers copy that.",
+      why:"Teach and test it with examples that cover everyone fairly.",
+      win:"Better examples in, fairer answers out.",
+      hint:"It’s repeating what it was shown."},
+    {name:"FOGGY",emoji:"🌫️",stop:"Ask clearly",toolEmoji:"✍️",
+      job:"An AI only knows what you tell it. A vague request gets a vague or off-target answer.",
+      why:"Say what you want, who it’s for and what a good answer looks like.",
+      win:"Clear question, useful answer.",
+      hint:"It didn’t understand what you wanted."},
+    {name:"BLABBER",emoji:"🗣️",stop:"Keep secrets out",toolEmoji:"🤐",
+      job:"What you type into an AI tool can be stored and seen by other people. Secrets you paste in can come back out.",
+      why:"Leave out passwords, personal details and anything private before you send.",
+      win:"Nothing private went in, so nothing private can leak.",
+      hint:"It repeats what it has been told."}]
+});
+</script>
+</body>
+</html>
