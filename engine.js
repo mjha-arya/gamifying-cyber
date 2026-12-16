@@ -1,5 +1,8 @@
 // Shared engine for every game in this repo. A game is one data object passed to CyberGame(); see artex/index.html.
-// Four enemy types, one defence each. Colour, shape and key (1-4) come from the type's position in G.types.
+// Two ways to play, chosen by the data:
+//   lanes (default)  four enemy types walk in, the player matches one defence to each (keys 1-4)
+//   judge (G.cases)  one situation at a time, the player decides "looks fine" or "something's off" (keys 1-2)
+// Colour, shape and key come from a type's position in G.types.
 function CyberGame(G){
 var FONT='Calibri,Carlito,"Segoe UI",Arial,sans-serif';
 var COLS=[{col:"#FF4D6D",dark:"#A3122E",ink:"#2A0010"},{col:"#FFC43D",dark:"#A66A00",ink:"#2A1B00"},
@@ -19,19 +22,22 @@ root.appendChild(cv);
 var g=cv.getContext("2d");g.imageSmoothingEnabled=false;
 var panel=el("div",null,"panel");panel.setAttribute("aria-live","polite");root.appendChild(panel);
 var tools=el("div",null,"tools");root.appendChild(tools);
-var toolBtns=TYPES.map(function(t,i){
+var JUDGE=!!G.cases,TOTAL=JUDGE?Math.min(12,G.cases.length):0,cur=null,done=0;
+var BTNS=JUDGE?[{col:"#3DDC97",ink:"#00291A",toolEmoji:"✅",stop:"Looks fine"},{col:"#FF4D6D",ink:"#2A0010",toolEmoji:"🚩",stop:"Something’s off"}]:TYPES;
+if(JUDGE)tools.style.gridTemplateColumns="repeat(2,1fr)";
+var toolBtns=BTNS.map(function(t,i){
   var b=el("button",null,"tool");b.type="button";b.disabled=true;b.style.background=t.col;b.style.color=t.ink;
   b.appendChild(el("kbd","Key "+(i+1)));
   var e=el("span",t.toolEmoji,"em");e.setAttribute("aria-hidden","true");b.appendChild(e);
   b.appendChild(document.createTextNode(t.stop));
   b.addEventListener("click",function(){use(i)});tools.appendChild(b);return b});
-root.appendChild(el("h2","Who’s who, and how to stop them","lg-h"));
+root.appendChild(el("h2",JUDGE?"The four slips, and the habit for each":"Who’s who, and how to stop them","lg-h"));
 var legend=el("div",null,"legend"),legCv=[];root.appendChild(legend);
 TYPES.forEach(function(t,i){
   var c=el("div",null,"lg");c.style.borderColor=t.col;
   var head=el("div",null,"lg-head");var pic=el("canvas",null,"lg-cv");pic.width=140;pic.height=84;pic.setAttribute("aria-hidden","true");legCv.push(pic);head.appendChild(pic);head.appendChild(el("span",t.emoji,"lg-em"));head.appendChild(el("span",nice(t.name),"lg-name"));c.appendChild(head);
   c.appendChild(el("p","What it does: "+t.job));
-  var s=el("p");s.appendChild(el("b","Stop it with: "+t.toolEmoji+" "+t.stop+" (key "+(i+1)+")"));c.appendChild(s);
+  var s=el("p");s.appendChild(el("b",JUDGE?"The habit: "+t.toolEmoji+" "+t.stop:"Stop it with: "+t.toolEmoji+" "+t.stop+" (key "+(i+1)+")"));c.appendChild(s);
   c.appendChild(el("p",t.why,"sub"));legend.appendChild(c)});
 
 var BOT=["...BBBB...","..BBBBBB..",".BBWBBWBB.",".BBEBBEBB.",".BBBBBBBB.","..BDDDDB..",".BBBBBBBB.",".B.BBBB.B."];
@@ -39,6 +45,7 @@ var LEGS=[["...B..B...","..BB..BB.."],["...B..B...","...BB..BB."]];
 var BOSS=[".....YY.....",".....PP.....","..PPPPPPPP..",".PPKKPPKKPP.",".PPRRPPRRPP.",".PPPPPPPPPP.",".PPDDDDDDPP.",".PPPPPPPPPP.","PPPPPPPPPPPP","PP.PPPPPP.PP","...PP..PP...","..PPP..PPP.."];
 var HERO=["...HHHH...","..HHHHHH..","..HSSSSH..","..SESSES..","..SSSSSS..",".CTTTTTT..","CCCTTTTTT.","CCCTTTTTS.","CCCTTTT...",".C.LLLL...","...L..L...","..LL..LL.."];
 var BASE=["MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MNNNNNNNNM","MNGNNNNANM","MNNNNNNNNM","MMMMMMMMMM","MM......MM"];
+var PAGE=["MMMMMM..","MNNNNMM.","MNNNNNMM","MNGGGNNM","MNNNNNNM","MNGGGGNM","MNNNNNNM","MNGGGNNM","MNNNNNNM","MNNNNNNM","MMMMMMMM"];
 var HEART=[".RR.RR.","RRRRRRR","RRRRRRR",".RRRRR.","..RRR..","...R..."];
 // A game may bring its own sprites (G.art) and colours (G.theme); these are the defaults.
 var ART=Object.assign({boss:BOSS,bot:BOT,legs:LEGS,base:BASE},G.art);
@@ -79,6 +86,8 @@ function card(title,lines,btn,cb,list){
 }
 function playPanel(){
   panel.textContent="";
+  if(JUDGE){if(cur){panel.appendChild(el("h2","Answer "+(done+1)+" of "+TOTAL));panel.appendChild(el("p",cur.c.text));panel.appendChild(el("p","Fine to use, or is something off?","sub"))}
+    else{panel.appendChild(el("h2","Here comes the next one"));panel.appendChild(el("p",G.idle,"sub"))}return}
   var f=front();
   if(f){var t=TYPES[f.type];panel.appendChild(el("h2","Closest "+G.enemy+": "+t.emoji+" "+nice(t.name)));panel.appendChild(el("p","What it does: "+t.job))}
   else{panel.appendChild(el("h2","All clear for a moment"));panel.appendChild(el("p",G.idle,"sub"))}
@@ -95,6 +104,7 @@ function titleScreen(){
 function newGame(){hearts=3;blocked=0;seen={};lastMsg="";startLevel(1)}
 function startLevel(n){
   level=n;bots=[];parts=[];
+  if(JUDGE){queue=shuffle(G.cases.slice()).slice(0,TOTAL);done=0;cur=null;spawnT=.4;state="play";setTools(true);playPanel();return}
   queue=n===1?[0,0,1,0,2,1,3,2,3,0]:shuffle([0,0,0,1,1,1,2,2,2,3,3,3]);
   spawnT=.6;state="play";setTools(true);playPanel();
 }
@@ -109,8 +119,22 @@ function spawn(){
 }
 function burst(x,y,col){for(var k=0;k<16;k++)parts.push({x:x,y:y,vx:(Math.random()-.5)*260,vy:-Math.random()*220-30,t:.6,col:k%3?col:"#FFFFFF"})}
 
+// judge mode: every answer ends in a card that explains it, so reading the reason is never timed
+function verdict(right,head){
+  var c=cur.c,x=cur.x,t=c.kind==null?null:TYPES[c.kind];cur=null;done++;
+  if(right){blocked++;burst(x+30,GY-40,t?t.col:"#3DDC97")}else{hearts--;shake=.35;hurt=.5}
+  var over=hearts<=0||done>=TOTAL;
+  state="card";
+  card(head,[c.why,t?"The slip: "+t.emoji+" "+nice(t.name)+". The habit: "+t.toolEmoji+" "+t.stop+".":"Nothing was wrong with this one."],
+    over?"See how you did":"Next answer",function(){
+      if(over)finish(hearts>0);else{state="play";spawnT=.3;setTools(true);playPanel()}});
+}
 function use(tool){
   if(state!=="play")return;
+  if(JUDGE){
+    if(!cur||tool>1)return;
+    var ok=(tool===1)===(cur.c.kind!=null);
+    beam={x:cur.x+30,col:BTNS[tool].col,t:.16};verdict(ok,ok?"Right call":"Not quite");return}
   var f=front();
   if(!f){lastMsg="Nothing in range yet.";playPanel();return}
   var t=TYPES[f.type];
@@ -131,6 +155,11 @@ function update(dt){
   if(shake>0)shake-=dt;if(hurt>0)hurt-=dt;
   parts=parts.filter(function(p){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;return p.t>0});
   if(state!=="play")return;
+  if(JUDGE){
+    if(!cur){spawnT-=dt;if(spawnT<=0){cur={c:queue.shift(),x:118};bubble={text:G.newJob+(done+1),t:1.6};playPanel()}return}
+    cur.x+=290/Math.max(8,14-done*.5)*dt;  // 14 seconds to decide at first, down to 8
+    if(cur.x>=408)verdict(false,"Too slow");
+    return}
   var speed=level===1?40:58,max=level===1?1:3;
   spawnT-=dt;
   if(queue.length&&spawnT<=0&&bots.length<max){spawn();spawnT=level===1?1.1:2.4;if(state!=="play")return}
@@ -154,7 +183,7 @@ function update(dt){
 }
 function finish(won){
   state="end";bots=[];
-  card(won?"Safe. You stopped "+blocked+" "+G.enemy+"s":"Breached after "+blocked+" stopped",
+  card(JUDGE?(won?"Done. "+blocked+" of "+TOTAL+" right":"Out of lives. "+blocked+" right so far"):won?"Safe. You stopped "+blocked+" "+G.enemy+"s":"Breached after "+blocked+" stopped",
     [won?G.winLine:G.loseLine],"Play again",newGame,G.takeaways);
 }
 
@@ -199,13 +228,17 @@ function draw(){
     if(b===f&&state==="play"){var ay=GY-154+Math.round(Math.sin(clock*8)*2);g.fillStyle="#D4145F";g.fillRect(cx-9,ay,18,6);g.fillRect(cx-4,ay+6,8,5)}
   });
 
+  if(cur){
+    spr(PAGE,{M:"#1E1147",N:"#FFFFFF",G:"#9AA4C7"},cur.x+6,GY-66,6);
+    var py=GY-96+Math.round(Math.sin(clock*8)*2);g.fillStyle="#D4145F";g.fillRect(cur.x+21,py,18,6);g.fillRect(cur.x+26,py+6,8,5);
+  }
   if(beam){g.fillStyle=beam.col;for(var bx=beam.x;bx<468;bx+=14)g.fillRect(Math.round(bx),GY-40,10,8)}
   parts.forEach(function(p){g.fillStyle=p.col;g.fillRect(Math.round(p.x),Math.round(p.y),7,7)});
 
   for(var h=0;h<3;h++)spr(HEART,{R:h<hearts?"#FF2E63":"#A9C3D6"},W-38-h*34,12,4);
   g.font=font(18);g.textAlign="left";g.textBaseline="alphabetic";
-  g.fillStyle=TH.hudShadow;g.fillText("STOPPED "+blocked,16,30);g.fillStyle=TH.hud;g.fillText("STOPPED "+blocked,14,28);
-  if(state!=="title"){g.fillStyle=TH.hudShadow;g.fillText("LEVEL "+level,16,52);g.fillStyle=TH.dark?"#FF8AD8":"#D4145F";g.fillText("LEVEL "+level,14,50)}
+  g.fillStyle=TH.hudShadow;var sc=(JUDGE?"RIGHT ":"STOPPED ")+blocked,lv=JUDGE?"ANSWER "+(cur?done+1:Math.max(done,1))+"/"+TOTAL:"LEVEL "+level;g.fillText(sc,16,30);g.fillStyle=TH.hud;g.fillText(sc,14,28);
+  if(state!=="title"){g.fillStyle=TH.hudShadow;g.fillText(lv,16,52);g.fillStyle=TH.dark?"#FF8AD8":"#D4145F";g.fillText(lv,14,50)}
   g.restore();
 }
 

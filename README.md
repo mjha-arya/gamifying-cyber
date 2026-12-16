@@ -7,7 +7,7 @@ Small browser games that explain cybersecurity and AI topics to beginners. No bu
 | Folder | Game | What it teaches |
 |---|---|---|
 | [`artex/`](artex/) | Planner Panic | How the ARTEX agentic attack framework works, and the everyday defences that stop it |
-| [`ai-basics/`](ai-basics/) | Model Mayhem | How an AI model works, through its four most common slip-ups |
+| [`ai-basics/`](ai-basics/) | Model Mayhem | How an AI model works: judge twelve AI situations as fine or off |
 | [`cyber-basics/`](cyber-basics/) | Cyber Dash | The four most common cyber attacks and the habit that stops each one |
 
 ## Play
@@ -20,7 +20,7 @@ To play from a copy of this repo, open the game's `index.html` in any modern bro
 
 ## How a game is made
 
-`engine.js` and `engine.css` hold everything the games share: the scene, the sprites, lives, levels and the text style. A game is one folder with an `index.html` that passes a data object to `CyberGame()`: four things to stop, the defence for each, and the lesson text.
+`engine.js` and `engine.css` hold everything the games share: the scene, the sprites, lives and the text style. A game is one folder with an `index.html` that passes a data object to `CyberGame()`. The engine has two ways to play: **lanes** (four things to stop, match the defence to each, as in Planner Panic and Cyber Dash) and **judge** (one situation at a time, fine or off, as in Model Mayhem; give the data a `cases` list).
 
 ## Adding a game
 
